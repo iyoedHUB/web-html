@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>AutoLogin Panel</title>
+      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+      <style>
+         :root {
+         --primary-color: #8b5cf6;
+         --primary-glow: rgba(139, 92, 246, 0.35);
+         --secondary-color: #12101e;
+         --background-color: #08070d;
+         --surface-color: #13111f;
+         --surface-elevated: #191629;
+         --surface-border: rgba(167, 139, 250, 0.14);
+         --text-color: #f4f3fa;
+         --text-secondary: #8c88a6;
+         --success-color: #22c55e;
+         --danger-color: #f43f5e;
+         --warning-color: #f59e0b;
+         --soft-glow: 0 0 14px rgba(139, 92, 246, 0.18);
+         }
+
+         html, body {
+         height: 100vh;
+         max-height: 100vh;
+         overflow: hidden;
+         box-sizing: border-box;
+         }
+
+         body {
+         font-family: 'Plus Jakarta Sans', sans-serif;
+         background-color: var(--background-color);
+         color: var(--text-color);
+         margin: 0;
+         padding-top: 38px;
+         display: flex;
+         flex-direction: column;
+         background-image:
+            radial-gradient(circle at 15% 5%, rgba(124, 58, 237, 0.14) 0%, transparent 45%),
+            radial-gradient(circle at 85% 95%, rgba(76, 29, 149, 0.14) 0%, transparent 45%);
+         background-attachment: fixed;
+         }
+
+         header {
+         background: linear-gradient(180deg, rgba(16, 14, 28, 0.96) 0%, rgba(12, 10, 22, 0.92) 100%);
+         backdrop-filter: blur(16px);
+         -webkit-backdrop-filter: blur(16px);
+         padding: 8px 14px;
+         border-bottom: 1px solid var(--surface-border);
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         z-index: 100;
+         flex-shrink: 0;
+         }
+
+         .header-title-group {
+         display: flex;
+         flex-direction: column;
+         min-width: 0;
+         flex: 1;
+         padding-right: 10px;
+         }
+
+         h1 {
+         font-weight: 800;
+         font-size: 1.05rem;
+         margin: 0;
+         letter-spacing: 0.2px;
+         color: #ffffff;
+         }
+
+         .connected-url-info {
+         font-size: 0.62rem;
+         font-weight: 500;
+         color: var(--text-secondary);
+         margin-top: 2px;
+         display: flex;
+         align-items: center;
+         gap: 5px;
+         overflow: hidden;
+         }
+         .connected-url-info .dot {
+         width: 6px;
+         height: 6px;
+         border-radius: 50%;
+         background-color: #fb7185;
+         flex-shrink: 0;
+         }
+         .connected-url-info.connected { color: #4ade80; }
+         .connected-url-info.connected .dot {
+         background-color: #22c55e;
+         box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+         }
+         .connected-url-info .url-text {
+         white-space: nowrap;
+         overflow: hidden;
+         text-overflow: ellipsis;
+         }
+
+         .btn-back {
+         width: 28px;
+         height: 28px;
+         border-radius: 8px;
+         background: rgba(244, 63, 94, 0.12);
+         border: 1px solid rgba(244, 63, 94, 0.35);
+         color: #fb7185;
+         font-size: 12px;
+         text-decoration: none;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         flex-shrink: 0;
+         transition: all .2s ease;
+         }
+         .btn-back:hover {
+         background: var(--danger-color);
+         color: #fff;
+         border-color: var(--danger-color);
+         }
+
+         .container {
+         padding: 8px 14px;
+         max-width: 760px;
+         margin: 0 auto;
+         width: 100%;
+         box-sizing: border-box;
+         flex-grow: 1;
+         display: flex;
+         flex-direction: column;
+         overflow: hidden;
+         min-height: 0;
+         }
+
+         .tab-content {
+         display: flex;
+         flex-direction: column;
+         height: 100%;
+         overflow: hidden;
+         min-height: 0;
+         }
+
+         .search-bar {
+         display: flex;
+         gap: 6px;
+         margin-bottom: 6px;
+         background: var(--surface-color);
+         padding: 2px 6px;
+         border-radius: 10px;
+         border: 1px solid var(--surface-border);
+         flex-shrink: 0;
+         align-items: center;
+         }
+         .search-bar button {
+         background: linear-gradient(135deg, #7c3aed, #6d28d9);
+         color: #ffffff;
+         border: none;
+         border-radius: 7px;
+         width: 26px;
+         height: 26px;
+         padding: 0;
+         cursor: pointer;
+         font-weight: 600;
+         font-size: 0.72rem;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         box-shadow: 0 2px 10px rgba(124, 58, 237, 0.35);
+         }
+         .search-bar input[type="text"] {
+         flex-grow: 1;
+         padding: 5px 8px;
+         border: none;
+         background-color: transparent;
+         color: var(--text-color);
+         font-size: 0.78rem;
+         font-family: inherit;
+         outline: none;
+         }
+         .search-bar input[type="text"]::placeholder { color: var(--text-secondary); }
+
+         .filter-bar {
+         display: flex;
+         gap: 7px;
+         margin-bottom: 6px;
+         flex-shrink: 0;
+         }
+         .filter-bar button {
+         flex: 1;
+         height: auto;
+         padding: 8px 6px;
+         border-radius: 12px;
+         background: #13161f;
+         border: 1px solid rgba(255, 255, 255, 0.1);
+         display: flex;
+         flex-direction: column;
+         justify-content: center;
+         align-items: center;
+         gap: 4px;
+         cursor: pointer;
+         transition: all 0.2s ease;
+         }
+         .filter-bar button i { font-size: 0.88rem; line-height: 1; }
+         .filter-bar button .filter-count {
+         font-size: 1.15rem;
+         font-weight: 800;
+         color: #ffffff;
+         line-height: 1.1;
+         font-variant-numeric: tabular-nums;
+         }
+         .filter-bar button .filter-label {
+         font-size: 0.56rem;
+         font-weight: 700;
+         letter-spacing: 0.6px;
+         text-transform: uppercase;
+         color: #8b92a5;
+         line-height: 1;
+         }
+
+         .filter-bar button.all { border-color: rgba(99, 102, 241, 0.35); }
+         .filter-bar button.all i { color: #6366f1; }
+         .filter-bar button.valid { border-color: rgba(34, 197, 94, 0.35); }
+         .filter-bar button.valid i { color: #22c55e; }
+         .filter-bar button.expired { border-color: rgba(245, 158, 11, 0.35); }
+         .filter-bar button.expired i { color: #f59e0b; }
+
+         .filter-bar button.all.active {
+         border-color: rgba(99, 102, 241, 0.85);
+         background: #181c2b;
+         box-shadow: 0 0 12px rgba(99, 102, 241, 0.25);
+         }
+         .filter-bar button.valid.active {
+         border-color: rgba(34, 197, 94, 0.85);
+         background: #14221d;
+         box-shadow: 0 0 12px rgba(34, 197, 94, 0.22);
+         }
+         .filter-bar button.expired.active {
+         border-color: rgba(245, 158, 11, 0.85);
+         background: #221c14;
+         box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+         }
+
+         .action-tools {
+         display: flex;
+         justify-content: flex-end;
+         margin-bottom: 5px;
+         gap: 4px;
+         flex-wrap: wrap;
+         flex-shrink: 0;
+         }
+         .action-tools button {
+         padding: 3px 7px;
+         border-radius: 6px;
+         font-weight: 700;
+         cursor: pointer;
+         font-family: inherit;
+         font-size: 0.65rem;
+         display: flex;
+         align-items: center;
+         gap: 3px;
+         border: 1px solid var(--surface-border);
+         background: var(--surface-color);
+         color: var(--text-secondary);
+         transition: all 0.2s ease;
+         }
+         .action-tools button:hover {
+         border-color: rgba(167, 139, 250, 0.35);
+         color: #ffffff;
+         }
+
+         #userList, #trialList {
+         flex-grow: 1;
+         min-height: 0;
+         display: flex;
+         flex-direction: column;
+         gap: 4px;
+         overflow-y: auto;
+         overflow-x: hidden;
+         padding-right: 2px;
+         padding-bottom: 58px;
+         scrollbar-width: thin;
+         scrollbar-color: rgba(139, 92, 246, 0.35) transparent;
+         }
+         #userList::-webkit-scrollbar, #trialList::-webkit-scrollbar { width: 4px; }
+         #userList::-webkit-scrollbar-track, #trialList::-webkit-scrollbar-track { background: transparent; }
+         #userList::-webkit-scrollbar-thumb, #trialList::-webkit-scrollbar-thumb {
+         background: rgba(139, 92, 246, 0.35);
+         border-radius: 999px;
+         }
+
+         .user-item {
+         background: linear-gradient(145deg, #151224, #110f1d);
+         padding: 4px 8px;
+         min-height: 30px;
+         border-radius: 7px;
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         border: 1px solid var(--surface-border);
+         box-sizing: border-box;
+         flex-shrink: 0;
+         transition: border-color 0.2s ease;
+         }
+         .user-item.expired {
+         background: linear-gradient(145deg, rgba(244, 63, 94, 0.08), #12101e);
+         border-color: rgba(244, 63, 94, 0.28);
+         }
+         .user-item.valid { border-color: rgba(139, 92, 246, 0.2); }
+         .user-item.trial-running {
+         background: linear-gradient(145deg, rgba(56, 189, 248, 0.1), #12101e);
+         border-color: rgba(56, 189, 248, 0.35);
+         }
+
+         .user-item-info {
+         flex-grow: 1;
+         display: flex;
+         align-items: center;
+         gap: 6px;
+         min-width: 0;
+         }
+         .user-item-text {
+         flex-grow: 1;
+         min-width: 0;
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         gap: 8px;
+         }
+         .user-item-text strong {
+         font-size: 0.7rem;
+         font-weight: 700;
+         color: #ffffff;
+         white-space: nowrap;
+         overflow: hidden;
+         text-overflow: ellipsis;
+         line-height: 1.2;
+         }
+         .user-item.expired .user-item-text strong { color: #fda4af; }
+         .user-item-text span {
+         color: var(--text-secondary);
+         font-size: 0.58rem;
+         white-space: nowrap;
+         flex-shrink: 0;
+         line-height: 1.2;
+         }
+
+         .user-status-tag {
+         background-color: rgba(34, 197, 94, 0.14);
+         color: #4ade80;
+         border: 1px solid rgba(34, 197, 94, 0.35);
+         padding: 1px 5px;
+         border-radius: 999px;
+         font-size: 0.5rem;
+         font-weight: 800;
+         letter-spacing: 0.3px;
+         flex-shrink: 0;
+         line-height: 1.2;
+         }
+         .user-item.expired .user-status-tag {
+         background-color: rgba(244, 63, 94, 0.14);
+         color: #fb7185;
+         border-color: rgba(244, 63, 94, 0.35);
+         }
+         .user-item.trial-running .user-status-tag {
+         background-color: rgba(56, 189, 248, 0.16);
+         color: #38bdf8;
+         border-color: rgba(56, 189, 248, 0.4);
+         }
+
+         .user-actions {
+         display: flex;
+         gap: 3px;
+         align-items: center;
+         flex-shrink: 0;
+         margin-left: 6px;
+         }
+
+         .action-btn {
+         background: rgba(139, 92, 246, 0.1);
+         border: 1px solid rgba(139, 92, 246, 0.25);
+         color: #c4b5fd;
+         font-size: 0.62rem;
+         cursor: pointer;
+         width: 20px;
+         height: 20px;
+         border-radius: 5px;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         transition: all 0.2s ease;
+         }
+         .action-btn:hover {
+         background: rgba(139, 92, 246, 0.25);
+         color: #ffffff;
+         }
+         .approve-btn {
+         background: rgba(34, 197, 94, 0.14);
+         border-color: rgba(34, 197, 94, 0.35);
+         color: #4ade80;
+         width: auto;
+         padding: 0 6px;
+         gap: 3px;
+         font-size: 0.58rem;
+         font-weight: 700;
+         font-family: inherit;
+         }
+         .approve-btn:hover {
+         background: var(--success-color);
+         color: #ffffff;
+         border-color: var(--success-color);
+         }
+         .delete-btn {
+         color: #fb7185;
+         background: rgba(244, 63, 94, 0.1);
+         border-color: rgba(244, 63, 94, 0.28);
+         }
+         .delete-btn:hover {
+         background: var(--danger-color);
+         color: #fff;
+         border-color: var(--danger-color);
+         }
+
+         .trial-control-card {
+         background: linear-gradient(145deg, #171426, #120f1f);
+         border: 1px solid rgba(139, 92, 246, 0.28);
+         border-radius: 12px;
+         padding: 10px 12px;
+         margin-bottom: 8px;
+         flex-shrink: 0;
+         box-shadow: var(--soft-glow);
+         }
+         .trial-control-header {
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         gap: 10px;
+         }
+         .trial-control-title {
+         display: flex;
+         flex-direction: column;
+         gap: 2px;
+         }
+         .trial-control-title strong {
+         font-size: 0.82rem;
+         color: #ffffff;
+         display: flex;
+         align-items: center;
+         gap: 6px;
+         }
+         .trial-control-title span {
+         font-size: 0.65rem;
+         color: var(--text-secondary);
+         }
+         .trial-pill {
+         display: inline-block;
+         padding: 1px 6px;
+         border-radius: 999px;
+         font-size: 0.55rem;
+         font-weight: 800;
+         letter-spacing: 0.4px;
+         background: rgba(34, 197, 94, 0.15);
+         color: #4ade80;
+         border: 1px solid rgba(34, 197, 94, 0.35);
+         }
+         .trial-pill.off {
+         background: rgba(244, 63, 94, 0.15);
+         color: #fb7185;
+         border-color: rgba(244, 63, 94, 0.35);
+         }
+
+         nav {
+         position: fixed;
+         bottom: 0; left: 0; right: 0;
+         height: 52px;
+         background: rgba(13, 11, 24, 0.96);
+         backdrop-filter: blur(20px);
+         display: flex;
+         justify-content: space-around;
+         align-items: center;
+         border-top: 1px solid var(--surface-border);
+         z-index: 1000;
+         }
+         .nav-item {
+         text-decoration: none;
+         color: var(--text-secondary);
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         font-size: 0.54rem;
+         font-weight: 700;
+         letter-spacing: 0.3px;
+         cursor: pointer;
+         padding: 4px 8px;
+         border-radius: 8px;
+         transition: all 0.2s ease;
+         position: relative;
+         }
+         .nav-item i { font-size: 0.92rem; margin-bottom: 2px; }
+         .nav-item.active {
+         color: #a78bfa;
+         background: rgba(139, 92, 246, 0.14);
+         }
+         .nav-badge {
+         position: absolute;
+         top: 1px;
+         right: 3px;
+         background: #7c3aed;
+         color: #ffffff;
+         font-size: 0.48rem;
+         font-weight: 800;
+         padding: 0 4px;
+         border-radius: 999px;
+         line-height: 1.3;
+         }
+
+         .add-user-btn {
+         background: linear-gradient(135deg, #7c3aed, #6d28d9);
+         color: #ffffff;
+         width: 40px; height: 40px;
+         border-radius: 12px;
+         display: flex;
+         justify-content: center; align-items: center;
+         font-size: 1.05rem;
+         box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
+         cursor: pointer;
+         transform: translateY(-8px);
+         border: 1px solid rgba(167, 139, 250, 0.45);
+         }
+
+         .form-group { margin-bottom: 8px; }
+         label { display: block; margin-bottom: 3px; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); }
+         input[type="text"], input[type="date"], textarea {
+         width: 100%; padding: 7px 10px; border: 1px solid var(--surface-border); border-radius: 8px;
+         background-color: #0e0c18; color: var(--text-color); font-family: inherit; font-size: 0.8rem; outline: none; box-sizing: border-box;
+         }
+         input:focus, textarea:focus { border-color: var(--primary-color); }
+
+         .banner-preview-box {
+         margin-top: 7px;
+         position: relative;
+         width: 100%;
+         aspect-ratio: 16 / 10;
+         height: auto;
+         border-radius: 8px;
+         border: 1px dashed rgba(167, 139, 250, 0.32);
+         background: linear-gradient(135deg, #0064c8, #0e0c18);
+         overflow: hidden;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         }
+         .banner-preview-box img {
+         width: 100%;
+         height: 100%;
+         object-fit: cover;
+         display: none;
+         }
+         .banner-preview-placeholder {
+         font-size: 0.65rem;
+         color: rgba(255, 255, 255, 0.78);
+         display: flex;
+         align-items: center;
+         gap: 5px;
+         padding: 0 10px;
+         text-align: center;
+         }
+
+         .banner-history-box {
+         margin-top: 9px;
+         padding-top: 8px;
+         border-top: 1px solid var(--surface-border);
+         }
+         .banner-history-header {
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         margin-bottom: 5px;
+         }
+         .banner-history-title {
+         font-size: 0.7rem;
+         font-weight: 700;
+         color: var(--text-secondary);
+         display: flex;
+         align-items: center;
+         gap: 5px;
+         }
+         .banner-clear-btn {
+         background: rgba(244, 63, 94, 0.14);
+         color: #fb7185;
+         border: 1px solid rgba(244, 63, 94, 0.3);
+         padding: 2px 7px;
+         border-radius: 5px;
+         cursor: pointer;
+         font-size: 0.6rem;
+         font-weight: 700;
+         font-family: inherit;
+         transition: all 0.2s ease;
+         }
+         .banner-clear-btn:hover {
+         background: var(--danger-color);
+         color: #ffffff;
+         border-color: var(--danger-color);
+         }
+         .banner-history-list {
+         display: flex;
+         flex-direction: column;
+         gap: 4px;
+         max-height: 120px;
+         overflow-y: auto;
+         padding-right: 2px;
+         }
+         .banner-history-item {
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         gap: 6px;
+         padding: 5px 7px;
+         background: rgba(14, 12, 24, 0.85);
+         border: 1px solid var(--surface-border);
+         border-radius: 6px;
+         }
+         .banner-history-url {
+         font-size: 0.64rem;
+         color: var(--text-secondary);
+         word-break: break-all;
+         flex: 1;
+         min-width: 0;
+         }
+         .banner-history-actions {
+         display: flex;
+         gap: 4px;
+         flex-shrink: 0;
+         }
+         .banner-use-btn {
+         background: rgba(139, 92, 246, 0.16);
+         color: #c4b5fd;
+         border: 1px solid rgba(139, 92, 246, 0.35);
+         padding: 2px 7px;
+         border-radius: 5px;
+         cursor: pointer;
+         font-size: 0.6rem;
+         font-weight: 700;
+         font-family: inherit;
+         transition: all 0.2s ease;
+         }
+         .banner-use-btn:hover {
+         background: #7c3aed;
+         color: #ffffff;
+         border-color: #7c3aed;
+         }
+         .banner-del-btn {
+         background: rgba(244, 63, 94, 0.14);
+         color: #fb7185;
+         border: 1px solid rgba(244, 63, 94, 0.3);
+         padding: 2px 6px;
+         border-radius: 5px;
+         cursor: pointer;
+         font-size: 0.6rem;
+         font-family: inherit;
+         transition: all 0.2s ease;
+         }
+         .banner-del-btn:hover {
+         background: var(--danger-color);
+         color: #ffffff;
+         border-color: var(--danger-color);
+         }
+
+         .toggle-switch { position: relative; display: inline-block; width: 38px; height: 21px; vertical-align: middle; flex-shrink: 0; }
+         .toggle-switch input { opacity: 0; width: 0; height: 0; }
+         .slider {
+         position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+         background-color: #25213a; transition: .3s; border-radius: 20px; border: 1px solid var(--surface-border);
+         }
+         .slider:before {
+         position: absolute; content: ""; height: 13px; width: 13px; left: 3px; bottom: 3px;
+         background-color: #cbd5e1; transition: .3s; border-radius: 50%;
+         }
+         input:checked + .slider { background-color: #7c3aed; border-color: #8b5cf6; }
+         input:checked + .slider:before { transform: translateX(17px); background-color: #ffffff; }
+         .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--surface-border); }
+
+         .modal {
+         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+         background-color: rgba(7, 6, 13, 0.84); backdrop-filter: blur(10px);
+         display: none; justify-content: center; align-items: center; z-index: 2000; padding: 12px; box-sizing: border-box;
+         }
+         .modal-content {
+         background: linear-gradient(145deg, #171426, #110f1d);
+         padding: 16px; border-radius: 14px; width: 100%; max-width: 360px;
+         border: 1px solid rgba(167, 139, 250, 0.24); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+         }
+         .modal h2 { margin-top: 0; font-size: 1rem; font-weight: 700; color: #c4b5fd; margin-bottom: 10px; }
+         .modal button { padding: 7px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.75rem; font-family: inherit; }
+         .modal .btn-secondary { background-color: rgba(255, 255, 255, 0.06); color: var(--text-secondary); border: 1px solid var(--surface-border); }
+         .modal .btn-primary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #ffffff; }
+
+         #loading {
+         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+         background-color: rgba(8, 7, 13, 0.88); color: #c4b5fd;
+         display: none; justify-content: center; align-items: center; font-size: 0.95rem; font-weight: 700; z-index: 3000;
+         }
+         .toast {
+         position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%) translateY(20px);
+         background: linear-gradient(135deg, #1b172e, #120f1f);
+         color: var(--text-color); padding: 6px 14px; border-radius: 8px;
+         border: 1px solid rgba(167, 139, 250, 0.28); font-weight: 600; font-size: 0.75rem;
+         opacity: 0; transition: all 0.2s ease; z-index: 4000; pointer-events: none;
+         }
+         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+         .date-shortcuts { display: flex; gap: 4px; margin-bottom: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+         .date-shortcuts::-webkit-scrollbar { display: none; }
+         .date-shortcuts button {
+         background-color: rgba(139, 92, 246, 0.1); color: #c4b5fd;
+         border: 1px solid rgba(139, 92, 246, 0.25); padding: 4px 7px; border-radius: 6px;
+         cursor: pointer; font-size: 0.68rem; font-weight: 600; flex-shrink: 0; font-family: inherit;
+         }
+      </style>
+   </head>
+   <body>
+      <header>
+         <div class="header-title-group">
+            <h1>AutoLogin Panel</h1>
+            <div id="headerFirebaseInfo" class="connected-url-info">
+               <span class="dot"></span>
+               <span class="url-text" id="headerFirebaseUrl">Not connected</span>
+            </div>
+         </div>
+         <a href="index.html" class="btn-back" title="Close"><i class="fas fa-times"></i></a>
+      </header>
+
+      <div class="container">
+         <!-- TAB 1: REGISTERED IDs (PURE JSON ARRAY /raw.json) -->
+         <div id="usersTab" class="tab-content">
+            <div class="search-bar">
+               <input type="text" id="searchInput" placeholder="Search Device ID...">
+               <button id="searchButton" onclick="searchIDs()">
+                  <i class="fas fa-search"></i>
+               </button>
+            </div>
+
+            <div class="filter-bar" id="filterBar">
+               <button class="filter-btn all active" data-filter="all" onclick="setFilter('all', this)">
+                  <i class="fas fa-key"></i>
+                  <span class="filter-count" id="count-all">0</span>
+                  <span class="filter-label">ALL</span>
+               </button>
+               <button class="filter-btn valid" data-filter="valid" onclick="setFilter('valid', this)">
+                  <i class="fas fa-bolt"></i>
+                  <span class="filter-count" id="count-valid">0</span>
+                  <span class="filter-label">VALID</span>
+               </button>
+               <button class="filter-btn expired" data-filter="expired" onclick="setFilter('expired', this)">
+                  <i class="fas fa-hourglass-half"></i>
+                  <span class="filter-count" id="count-expired">0</span>
+                  <span class="filter-label">EXPIRED</span>
+               </button>
+            </div>
+
+            <div class="action-tools">
+               <button onclick="deleteAllByActiveTab()" style="background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.3); color:#fb7185;" onmouseover="this.style.background='var(--danger-color)';this.style.color='#fff';" onmouseout="this.style.background='rgba(244, 63, 94, 0.12)';this.style.color='#fb7185';">
+                  <i class="fas fa-trash"></i> Delete Tab
+               </button>
+               <button onclick="backupJSON()" style="background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.35); color:#c4b5fd;" onmouseover="this.style.background='#7c3aed';this.style.color='#fff';" onmouseout="this.style.background='rgba(139, 92, 246, 0.14)';this.style.color='#c4b5fd';">
+                  <i class="fas fa-download"></i> Backup
+               </button>
+               <button onclick="setExpiredSort('asc')">Date ⬆</button>
+               <button onclick="setExpiredSort('desc')">Date ⬇</button>
+            </div>
+
+            <div id="userList"></div>
+         </div>
+
+         <!-- TAB 2: TRIAL 1D CONTROLLER & LOGS (ROOT /trial.json & /trials.json) -->
+         <div id="trialTab" class="tab-content" style="display: none;">
+            <div class="trial-control-card">
+               <div class="trial-control-header">
+                  <div class="trial-control-title">
+                     <strong>
+                        <i class="fas fa-stopwatch" style="color:#a78bfa;"></i>
+                        Trial 1D Button
+                        <span id="trialStatePill" class="trial-pill">ON</span>
+                     </strong>
+                     <span id="trialControlDesc">Tombol TRIAL 1D aktif di dialog verifikasi APK</span>
+                  </div>
+                  <label class="toggle-switch">
+                     <input type="checkbox" id="trialEnabledToggle" checked onchange="toggleTrialSystem()">
+                     <span class="slider"></span>
+                  </label>
+               </div>
+            </div>
+
+            <div class="search-bar">
+               <input type="text" id="trialSearchInput" placeholder="Search Trial Device ID..." oninput="renderTrials()">
+               <button onclick="loadConfig()" title="Refresh RTDB">
+                  <i class="fas fa-sync-alt"></i>
+               </button>
+            </div>
+
+            <div class="action-tools">
+               <span style="margin-right:auto; font-size:0.65rem; color:var(--text-secondary); align-self:center; font-weight:600;">
+                  Trial Devices: <strong id="trialTotalCount" style="color:#fff;">0</strong>
+               </span>
+               <button onclick="clearAllTrials()" style="background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.3); color:#fb7185;" onmouseover="this.style.background='var(--danger-color)';this.style.color='#fff';" onmouseout="this.style.background='rgba(244, 63, 94, 0.12)';this.style.color='#fb7185';">
+                  <i class="fas fa-trash"></i> Clear All Trials
+               </button>
+            </div>
+
+            <div id="trialList"></div>
+         </div>
+
+         <!-- TAB 3: ADMIN LINK, BANNER IMAGE & MAINTENANCE / GLOBAL STATUS -->
+         <div id="settingsTab" class="tab-content" style="display: none; overflow-y: auto; padding-bottom: 62px;">
+            <h2 style="font-size: 0.9rem; margin: 0 0 5px; color: #c4b5fd;">Admin Contact Link</h2>
+            <div class="section-group" style="background-color: var(--surface-color); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--surface-border); margin-bottom: 9px;">
+               <div class="form-group" style="margin-bottom: 0;">
+                  <label for="adminUrlInput">Tombol ADMIN / CONTACT ADMIN URL</label>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                     <input type="text" id="adminUrlInput" placeholder="https://t.me/ranger_merah_ori" style="flex: 1;">
+                     <button type="button" onclick="testAdminUrl()" title="Test Link" style="background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-external-link-alt" style="font-size: 0.72rem;"></i>
+                     </button>
+                  </div>
+               </div>
+            </div>
+
+            <h2 style="font-size: 0.9rem; margin: 0 0 5px; color: #c4b5fd;">Dialog Banner Image</h2>
+            <div class="section-group" style="background-color: var(--surface-color); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--surface-border); margin-bottom: 9px;">
+               <div class="form-group" style="margin-bottom: 0;">
+                  <label for="bannerUrlInput">Direct Image URL (Kosongkan untuk latar warna bawaan)</label>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                     <input type="text" id="bannerUrlInput" placeholder="https://i.ibb.co/xxxxxx/banner.jpg" oninput="previewBannerUrl()" style="flex: 1;">
+                     <button type="button" onclick="clearBannerUrl()" title="Hapus Link Banner" style="background: rgba(244, 63, 94, 0.14); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-times" style="font-size: 0.72rem;"></i>
+                     </button>
+                  </div>
+                  <div class="banner-preview-box">
+                     <img id="bannerPreviewImg" alt="Banner Preview" onload="onBannerPreviewLoad()" onerror="onBannerPreviewError()">
+                     <div id="bannerPreviewPlaceholder" class="banner-preview-placeholder">
+                        <i class="fas fa-image"></i>
+                        <span>Default Color Background (No Banner URL)</span>
+                     </div>
+                  </div>
+
+                  <div class="banner-history-box">
+                     <div class="banner-history-header">
+                        <span class="banner-history-title"><i class="fas fa-history" style="color:#a78bfa;"></i> Banner History</span>
+                        <button type="button" class="banner-clear-btn" onclick="clearBannerHistory()">Clear</button>
+                     </div>
+                     <div id="bannerHistory" class="banner-history-list"></div>
+                  </div>
+               </div>
+            </div>
+
+            <h2 style="font-size: 0.9rem; margin: 0 0 5px; color: #c4b5fd;">Global Status</h2>
+            <div class="section-group" style="background-color: var(--surface-color); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--surface-border);">
+               <div class="form-group">
+                  <label for="maintenanceID">Maintenance Build ID</label>
+                  <input type="text" id="maintenanceID" value="MAINTENANCE" readonly>
+               </div>
+               <div class="toggle-row">
+                  <label for="maintenanceEnabled" id="maintenanceStatusLabel" style="font-size: 0.75rem;">System is Active :)</label>
+                  <label class="toggle-switch">
+                     <input type="checkbox" id="maintenanceEnabled" onchange="updateToggleLabel()">
+                     <span class="slider"></span>
+                  </label>
+               </div>
+               <div class="form-group" style="margin-top: 6px; margin-bottom: 0;">
+                  <label for="maintenanceMessage">Maintenance Message</label>
+                  <textarea id="maintenanceMessage" rows="2" placeholder="e.g., Under maintenance."></textarea>
+               </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+               <button class="btn-primary" id="saveStatusBtn" style="padding: 7px 14px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer;">Save Settings</button>
+            </div>
+         </div>
+
+         <!-- TAB 4: FIREBASE CONNECTOR -->
+         <div id="firebaseTab" class="tab-content" style="display:none; overflow-y:auto;">
+            <h2 style="font-size: 0.95rem; margin-bottom: 6px; color: #c4b5fd;">Firebase Connector</h2>
+            <div class="section-group" style="background-color: var(--surface-color); padding: 12px; border-radius: 10px; border: 1px solid var(--surface-border);">
+               <div class="form-group">
+                  <label>Firebase Realtime Database URL</label>
+                  <input type="text" id="firebaseUrlInput" placeholder="https://xxxxx-default-rtdb.firebaseio.com/raw">
+               </div>
+               <button class="btn-primary" onclick="connectFirebase()" style="padding: 7px 12px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer;">Connect</button>
+               <p id="firebaseStatus" style="margin-top:5px; font-size:0.75rem; color:var(--text-secondary);"></p>
+               <hr style="margin:8px 0; border-color:var(--surface-border)">
+               <h3 style="margin:0 0 5px; font-size: 0.85rem; font-weight: 700;">History</h3>
+               <div id="firebaseHistory"></div>
+               <button onclick="clearFirebaseHistory()" style="margin-top:6px; background:rgba(244, 63, 94, 0.14); color:#fb7185; border:1px solid rgba(244, 63, 94, 0.3); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.65rem;">Clear History</button>
+            </div>
+         </div>
+      </div>
+
+      <nav>
+         <div class="nav-item active" id="navUsers" onclick="showTab('users')">
+            <i class="fas fa-key"></i>
+            <span>IDs</span>
+         </div>
+         <div class="nav-item" id="navTrial" onclick="showTab('trial')">
+            <span class="nav-badge" id="navTrialBadge" style="display:none;">0</span>
+            <i class="fas fa-stopwatch"></i>
+            <span>Trial</span>
+         </div>
+         <div class="add-user-btn" id="addUserBtn">
+            <i class="fas fa-plus"></i>
+         </div>
+         <div class="nav-item" id="navSettings" onclick="showTab('settings')">
+            <i class="fas fa-sliders-h"></i>
+            <span>Status</span>
+         </div>
+         <div class="nav-item" id="navFirebase" onclick="showTab('firebase')">
+            <i class="fas fa-fire"></i>
+            <span>Firebase</span>
+         </div>
+      </nav>
+
+      <div id="userModal" class="modal">
+         <div class="modal-content">
+            <h2 id="userModalTitle">Add New ID</h2>
+            <div class="form-group">
+               <label for="buildIdInput">Build/Device ID</label>
+               <input type="text" id="buildIdInput" placeholder="e.g., UP1A.231005.007" required>
+            </div>
+            <label>Expiry Date (GMT+7 Asia)</label>
+            <div class="date-shortcuts">
+               <button onclick="setExpiryExpiredH3()">Expired H-3</button>
+               <button onclick="setExpiryFuture(3)">+3 Hari</button>
+               <button onclick="setExpiryFuture(31)">+31 Hari</button>
+            </div>
+            <div class="form-group" style="margin-top: 5px;">
+               <input type="date" id="expiryDateInput" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 12px; gap: 5px;">
+               <button class="btn-secondary" onclick="closeUserModal()">Cancel</button>
+               <button class="btn-primary" id="saveUserBtn">Save ID</button>
+            </div>
+         </div>
+      </div>
+
+      <div id="loading" style="display: none;">Updating RTDB ...</div>
+      <div id="toast" class="toast"></div>
+
+      <script>
+         let expiredSortMode = null;
+         let configData = [];
+         let trialEnabled = true;
+         let trialsData = {};
+         let pendingTrialApproveId = null;
+
+         let currentEditingIndex = -1;
+         let currentFilter = 'all';
+         let currentSearchTerm = '';
+         let FIREBASE_DB_URL = null;
+
+         const $ = id => document.getElementById(id);
+         const isSystemEntry = id => id === "MAINTENANCE" || id === "ADMIN" || id === "BANNER";
+
+         function normalizeSchemeUrl(url) {
+             const trimmed = (url || '').trim();
+             if (!trimmed) return '';
+             if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) {
+                 return 'https://' + trimmed;
+             }
+             return trimmed;
+         }
+
+         function getRootUrl() {
+             if (!FIREBASE_DB_URL) return null;
+             return FIREBASE_DB_URL.replace(/\/[^/]+\.json$/, '').replace(/\.json$/, '');
+         }
+
+         function normalizeFirebaseUrl(url) {
+             url = url.trim();
+             if (url.endsWith('/')) url = url.slice(0, -1);
+             if (!url.startsWith('http')) url = 'https://' + url;
+             return url.endsWith('.json') ? url : url + '.json';
+         }
+
+         function updateHeaderFirebaseStatus(isConnected, text) {
+             const infoEl = $('headerFirebaseInfo');
+             const urlEl = $('headerFirebaseUrl');
+             if (!infoEl || !urlEl) return;
+             infoEl.classList.toggle('connected', isConnected);
+             urlEl.textContent = text;
+         }
+
+         async function connectFirebase() {
+             const input = $('firebaseUrlInput').value;
+             const status = $('firebaseStatus');
+             if (!input) {
+                 status.textContent = 'Firebase URL is required';
+                 updateHeaderFirebaseStatus(false, 'Not connected');
+                 return;
+             }
+             const url = normalizeFirebaseUrl(input);
+             status.textContent = 'Connecting...';
+             updateHeaderFirebaseStatus(false, 'Connecting...');
+             try {
+                 const r = await fetch(url);
+                 if (!r.ok) throw 'failed';
+                 FIREBASE_DB_URL = url;
+                 saveFirebaseHistory(url);
+                 renderFirebaseHistory();
+                 status.innerHTML = `<span style="color:#22c55e; font-weight:600;">Connected</span>`;
+                 updateHeaderFirebaseStatus(true, url);
+                 showToast('Firebase connected successfully', 2000);
+                 loadConfig();
+             } catch {
+                 status.innerHTML = `<span style="color:#f43f5e; font-weight:600;">Connection failed</span>`;
+                 updateHeaderFirebaseStatus(false, 'Connection failed');
+             }
+         }
+
+         function showToast(message, duration = 2500) {
+             const toast = $('toast');
+             toast.textContent = message;
+             toast.classList.add('show');
+             setTimeout(() => { toast.classList.remove('show'); }, duration);
+         }
+
+         function showTab(tabName) {
+             ['users', 'trial', 'settings', 'firebase'].forEach(t => {
+                 const tab = $(t + 'Tab');
+                 const nav = $('nav' + t.charAt(0).toUpperCase() + t.slice(1));
+                 if (tab) tab.style.display = 'none';
+                 if (nav) nav.classList.remove('active');
+             });
+             $(tabName + 'Tab').style.display = 'flex';
+             $('nav' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+
+             const headerInfo = $('headerFirebaseInfo');
+             if (headerInfo) {
+                 headerInfo.style.display = (tabName === 'users' || tabName === 'trial') ? 'flex' : 'none';
+             }
+
+             if (tabName === 'users') {
+                 expiredSortMode = null;
+                 renderIDs();
+             }
+             if (tabName === 'trial') {
+                 renderTrials();
+             }
+             if (tabName === 'settings') {
+                 loadSettingsToForm();
+                 renderBannerHistory();
+             }
+         }
+
+         function setFilter(filter, button) {
+             currentFilter = filter;
+             document.querySelectorAll('.filter-bar button').forEach(btn => btn.classList.remove('active'));
+             button.classList.add('active');
+             renderIDs();
+         }
+
+         function setExpiredSort(mode) {
+             expiredSortMode = mode;
+             renderIDs();
+         }
+
+         function searchIDs() {
+             currentSearchTerm = $('searchInput').value.toLowerCase().trim();
+             renderIDs();
+         }
+
+         function getJakartaDateObject(offsetDays = 0) {
+             const formatter = new Intl.DateTimeFormat('en-US', {
+                 timeZone: 'Asia/Jakarta', year: 'numeric', month: 'numeric', day: 'numeric'
+             });
+             const parts = formatter.formatToParts(new Date());
+             let year, month, day;
+             for (let p of parts) {
+                 if (p.type === 'year') year = p.value;
+                 if (p.type === 'month') month = p.value;
+                 if (p.type === 'day') day = p.value;
+             }
+             const baseDate = new Date(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T00:00:00+07:00`);
+             baseDate.setDate(baseDate.getDate() + offsetDays);
+             const fYear = baseDate.toLocaleString('en-US', { timeZone: 'Asia/Jakarta', year: 'numeric' });
+             const fMonth = baseDate.toLocaleString('en-US', { timeZone: 'Asia/Jakarta', month: '2-digit' });
+             const fDay = baseDate.toLocaleString('en-US', { timeZone: 'Asia/Jakarta', day: '2-digit' });
+             return `${fYear}-${fMonth}-${fDay}`;
+         }
+
+         function formatJakartaTimestamp(ts) {
+             if (!ts || isNaN(Number(ts))) return '';
+             const d = new Date(Number(ts));
+             return d.toLocaleString('id-ID', {
+                 timeZone: 'Asia/Jakarta',
+                 day: '2-digit',
+                 month: '2-digit',
+                 hour: '2-digit',
+                 minute: '2-digit',
+                 second: '2-digit'
+             });
+         }
+
+         function isExpired(dateString) {
+             if (!dateString) return true;
+             return dateString < getJakartaDateObject(0);
+         }
+
+         function updateFilterCounts(allConfigData) {
+             const ids = allConfigData.filter(item => !isSystemEntry(item.build_id)).map(item => ({
+                 ...item, is_expired: isExpired(item.date)
+             }));
+             $('count-all').textContent = ids.length;
+             $('count-valid').textContent = ids.filter(item => !item.is_expired).length;
+             $('count-expired').textContent = ids.filter(item => item.is_expired).length;
+         }
+
+         function renderIDs() {
+             const idList = $('userList');
+             idList.innerHTML = '';
+
+             let ids = configData.filter(item => !isSystemEntry(item.build_id));
+             let filteredIDs = ids.map(item => ({ ...item, is_expired: isExpired(item.date) }));
+
+             if (currentFilter === 'valid') filteredIDs = filteredIDs.filter(item => !item.is_expired);
+             else if (currentFilter === 'expired') filteredIDs = filteredIDs.filter(item => item.is_expired);
+
+             if (currentSearchTerm) {
+                 filteredIDs = filteredIDs.filter(item => item.build_id.toLowerCase().includes(currentSearchTerm));
+             }
+
+             if (!expiredSortMode) {
+                 filteredIDs.sort((a, b) => {
+                     const indexA = configData.findIndex(i => i.build_id === a.build_id);
+                     const indexB = configData.findIndex(i => i.build_id === b.build_id);
+                     return indexB - indexA;
+                 });
+             } else {
+                 filteredIDs.sort((a, b) => {
+                     const dateA = new Date(a.date || 0).getTime();
+                     const dateB = new Date(b.date || 0).getTime();
+                     return expiredSortMode === 'asc' ? dateA - dateB : dateB - dateA;
+                 });
+             }
+
+             if (filteredIDs.length === 0) {
+                 idList.innerHTML = `<p style="color: var(--text-secondary); text-align: center; padding: 20px 0; font-size: 0.75rem;">No IDs found.</p>`;
+                 updateFilterCounts(configData);
+                 return;
+             }
+
+             filteredIDs.forEach((item) => {
+                 const originalIndex = configData.findIndex(i => i.build_id === item.build_id);
+                 const itemDiv = document.createElement('div');
+                 itemDiv.className = 'user-item' + (item.is_expired ? ' expired' : ' valid');
+
+                 const statusTag = item.is_expired
+                     ? `<span class="user-status-tag">• EXPIRED</span>`
+                     : `<span class="user-status-tag">• ACTIVE</span>`;
+
+                 itemDiv.innerHTML = `
+                     <div class="user-item-info">
+                         ${statusTag}
+                         <div class="user-item-text">
+                             <strong>${item.build_id}</strong>
+                             <span>${item.date || "N/A"}</span>
+                         </div>
+                     </div>
+                     <div class="user-actions">
+                         <button class="action-btn edit-btn" onclick="showUserModal(${originalIndex})" title="Edit"><i class="fas fa-edit"></i></button>
+                         <button class="action-btn delete-btn" onclick="deleteID(${originalIndex})" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                     </div>
+                 `;
+                 idList.appendChild(itemDiv);
+             });
+
+             updateFilterCounts(configData);
+         }
+
+         /* ================= TRIAL 1D CONTROLLER (ROOT /trial.json & /trials.json) ================= */
+
+         function updateTrialControlUI() {
+             const toggle = $('trialEnabledToggle');
+             const pill = $('trialStatePill');
+             const desc = $('trialControlDesc');
+             if (toggle) toggle.checked = trialEnabled;
+             if (pill) {
+                 pill.textContent = trialEnabled ? 'ON' : 'OFF';
+                 pill.className = trialEnabled ? 'trial-pill' : 'trial-pill off';
+             }
+             if (desc) {
+                 desc.textContent = trialEnabled
+                     ? 'Tombol TRIAL 1D aktif di dialog verifikasi APK'
+                     : 'Tombol terkunci menjadi TRIAL OFF di dialog verifikasi APK';
+             }
+
+             const entries = trialsData && typeof trialsData === 'object' ? Object.keys(trialsData) : [];
+             const badge = $('navTrialBadge');
+             if (badge) {
+                 badge.textContent = entries.length;
+                 badge.style.display = entries.length > 0 ? 'inline-block' : 'none';
+             }
+             if ($('trialTotalCount')) {
+                 $('trialTotalCount').textContent = entries.length;
+             }
+         }
+
+         async function toggleTrialSystem() {
+             const rootUrl = getRootUrl();
+             if (!rootUrl) {
+                 showToast('Connect Firebase first', 2000);
+                 $('trialEnabledToggle').checked = trialEnabled;
+                 return;
+             }
+             const newState = $('trialEnabledToggle').checked;
+             trialEnabled = newState;
+             updateTrialControlUI();
+
+             try {
+                 const res = await fetch(`${rootUrl}/trial.json`, {
+                     method: 'PUT',
+                     headers: { 'Content-Type': 'application/json' },
+                     body: JSON.stringify(newState)
+                 });
+                 if (!res.ok) throw new Error();
+                 showToast(newState ? 'Trial 1D: ON' : 'Trial 1D: OFF', 2000);
+             } catch {
+                 trialEnabled = !newState;
+                 updateTrialControlUI();
+                 showToast('Failed to update Trial status', 2500);
+             }
+         }
+
+         function renderTrials() {
+             updateTrialControlUI();
+             const listEl = $('trialList');
+             if (!listEl) return;
+             listEl.innerHTML = '';
+
+             const query = ($('trialSearchInput')?.value || '').toLowerCase().trim();
+             const keys = trialsData && typeof trialsData === 'object' ? Object.keys(trialsData) : [];
+             const filteredKeys = keys.filter(k => k.toLowerCase().includes(query));
+
+             if (filteredKeys.length === 0) {
+                 listEl.innerHTML = `<p style="color: var(--text-secondary); text-align: center; padding: 24px 0; font-size: 0.75rem;">Belum ada perangkat yang menggunakan Trial.</p>`;
+                 return;
+             }
+
+             const now = Date.now();
+             filteredKeys.reverse().forEach(deviceId => {
+                 const info = trialsData[deviceId];
+                 const alreadyRegistered = configData.some(i => i.build_id === deviceId);
+
+                 let isRunning = false;
+                 let timeText = '';
+
+                 if (info && typeof info === 'object') {
+                     const endTs = Number(info.end || info.endTime || info.expireAt || info.trialEnd || 0);
+                     const startTs = Number(info.start || info.startTime || info.timestamp || info.updatedAt || 0);
+                     if (endTs > now) {
+                         isRunning = true;
+                         const secLeft = Math.max(1, Math.ceil((endTs - now) / 1000));
+                         timeText = `${secLeft}s left`;
+                     } else if (endTs > 0) {
+                         timeText = formatJakartaTimestamp(endTs);
+                     } else if (startTs > 0) {
+                         timeText = formatJakartaTimestamp(startTs);
+                     } else if (info.status) {
+                         timeText = String(info.status).toUpperCase();
+                     }
+                 } else if (typeof info === 'string' || typeof info === 'number') {
+                     timeText = String(info);
+                 }
+
+                 const itemDiv = document.createElement('div');
+                 itemDiv.className = 'user-item ' + (isRunning ? 'trial-running' : 'expired');
+
+                 const badgeHtml = alreadyRegistered
+                     ? `<span class="user-status-tag" style="background:rgba(34,197,94,0.14);color:#4ade80;border-color:rgba(34,197,94,0.35);">• REGISTERED</span>`
+                     : isRunning
+                         ? `<span class="user-status-tag">• RUNNING</span>`
+                         : `<span class="user-status-tag">• USED</span>`;
+
+                 itemDiv.innerHTML = `
+                     <div class="user-item-info">
+                         ${badgeHtml}
+                         <div class="user-item-text">
+                             <strong>${deviceId}</strong>
+                             <span>${timeText}</span>
+                         </div>
+                     </div>
+                     <div class="user-actions">
+                         ${!alreadyRegistered ? `<button class="action-btn approve-btn" onclick="approveTrialDevice('${deviceId}')" title="Daftarkan ID"><i class="fas fa-plus"></i> Reg</button>` : ''}
+                         <button class="action-btn delete-btn" onclick="deleteTrialDevice('${deviceId}')" title="Reset Trial Perangkat"><i class="fas fa-redo"></i></button>
+                     </div>
+                 `;
+                 listEl.appendChild(itemDiv);
+             });
+         }
+
+         function approveTrialDevice(deviceId) {
+             pendingTrialApproveId = deviceId;
+             currentEditingIndex = -1;
+             $('userModalTitle').textContent = 'Register Trial ID';
+             $('buildIdInput').value = deviceId;
+             setExpiryFuture(31);
+             $('userModal').style.display = 'flex';
+         }
+
+         async function deleteTrialDevice(deviceId, silent = false) {
+             const rootUrl = getRootUrl();
+             if (!rootUrl) return;
+             if (!silent && !confirm(`Reset log trial untuk ID: ${deviceId}?`)) return;
+
+             try {
+                 const res = await fetch(`${rootUrl}/trials/${encodeURIComponent(deviceId)}.json`, {
+                     method: 'DELETE'
+                 });
+                 if (!res.ok) throw new Error();
+                 delete trialsData[deviceId];
+                 renderTrials();
+                 if (!silent) showToast('Trial log removed', 2000);
+             } catch {
+                 if (!silent) showToast('Failed to reset trial', 2500);
+             }
+         }
+
+         async function clearAllTrials() {
+             const rootUrl = getRootUrl();
+             if (!rootUrl) return;
+             if (!trialsData || Object.keys(trialsData).length === 0) return;
+             if (!confirm('Hapus semua data riwayat perangkat Trial di RTDB?')) return;
+
+             $('loading').style.display = 'flex';
+             try {
+                 const res = await fetch(`${rootUrl}/trials.json`, { method: 'DELETE' });
+                 if (!res.ok) throw new Error();
+                 trialsData = {};
+                 renderTrials();
+                 showToast('All trial logs cleared', 2000);
+             } catch {
+                 showToast('Failed to clear trials', 2500);
+             } finally {
+                 $('loading').style.display = 'none';
+             }
+         }
+
+         /* ================= ADMIN LINK, BANNER IMAGE, MAINTENANCE & USER CRUD ================= */
+
+         function getBannerHistory() {
+             try {
+                 return JSON.parse(localStorage.getItem("banner_history") || "[]");
+             } catch {
+                 return [];
+             }
+         }
+
+         function saveBannerHistory(url) {
+             const normalized = normalizeSchemeUrl(url);
+             if (!normalized) return;
+             let list = getBannerHistory().filter(x => x !== normalized);
+             list.unshift(normalized);
+             if (list.length > 15) list = list.slice(0, 15);
+             localStorage.setItem("banner_history", JSON.stringify(list));
+             renderBannerHistory();
+         }
+
+         function useBannerHistory(url) {
+             $('bannerUrlInput').value = url;
+             previewBannerUrl();
+             showToast('Banner link applied', 1600);
+         }
+
+         function deleteBannerHistory(url) {
+             const updated = getBannerHistory().filter(x => x !== url);
+             localStorage.setItem("banner_history", JSON.stringify(updated));
+             renderBannerHistory();
+             showToast('Banner link removed from history', 1600);
+         }
+
+         function clearBannerHistory() {
+             localStorage.removeItem("banner_history");
+             renderBannerHistory();
+             showToast('Banner history cleared', 1600);
+         }
+
+         function renderBannerHistory() {
+             const box = $('bannerHistory');
+             if (!box) return;
+             const list = getBannerHistory();
+             box.innerHTML = '';
+
+             if (!list.length) {
+                 box.innerHTML = `<div style="color:var(--text-secondary); font-size:0.65rem; padding:2px 0;">Belum ada riwayat link banner.</div>`;
+                 return;
+             }
+
+             list.forEach(url => {
+                 const div = document.createElement('div');
+                 div.className = 'banner-history-item';
+
+                 const span = document.createElement('span');
+                 span.className = 'banner-history-url';
+                 span.textContent = url;
+
+                 const actions = document.createElement('div');
+                 actions.className = 'banner-history-actions';
+
+                 const useBtn = document.createElement('button');
+                 useBtn.type = 'button';
+                 useBtn.className = 'banner-use-btn';
+                 useBtn.textContent = 'Use';
+                 useBtn.onclick = () => useBannerHistory(url);
+
+                 const delBtn = document.createElement('button');
+                 delBtn.type = 'button';
+                 delBtn.className = 'banner-del-btn';
+                 delBtn.title = 'Delete';
+                 delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                 delBtn.onclick = () => deleteBannerHistory(url);
+
+                 actions.appendChild(useBtn);
+                 actions.appendChild(delBtn);
+                 div.appendChild(span);
+                 div.appendChild(actions);
+                 box.appendChild(div);
+             });
+         }
+
+         function testAdminUrl() {
+             const url = $('adminUrlInput').value.trim();
+             if (!url) {
+                 showToast('Masukkan URL Admin terlebih dahulu', 2000);
+                 return;
+             }
+             window.open(normalizeSchemeUrl(url), '_blank');
+         }
+
+         function previewBannerUrl() {
+             const url = $('bannerUrlInput').value.trim();
+             const img = $('bannerPreviewImg');
+             const placeholder = $('bannerPreviewPlaceholder');
+             if (!url) {
+                 img.style.display = 'none';
+                 img.removeAttribute('src');
+                 placeholder.style.display = 'flex';
+                 placeholder.innerHTML = `<i class="fas fa-image"></i><span>Default Color Background (No Banner URL)</span>`;
+                 return;
+             }
+             img.src = normalizeSchemeUrl(url);
+         }
+
+         function onBannerPreviewLoad() {
+             $('bannerPreviewImg').style.display = 'block';
+             $('bannerPreviewPlaceholder').style.display = 'none';
+         }
+
+         function onBannerPreviewError() {
+             $('bannerPreviewImg').style.display = 'none';
+             const placeholder = $('bannerPreviewPlaceholder');
+             placeholder.style.display = 'flex';
+             placeholder.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#fb7185;"></i><span style="color:#fda4af;">Link gambar tidak valid / gagal dimuat</span>`;
+         }
+
+         function clearBannerUrl() {
+             $('bannerUrlInput').value = '';
+             previewBannerUrl();
+         }
+
+         function updateToggleLabel() {
+             const isChecked = $('maintenanceEnabled').checked;
+             $('maintenanceStatusLabel').textContent = isChecked ? 'System is Active :)' : 'System is Inactive (Maintenance Mode)';
+         }
+
+         function loadSettingsToForm() {
+             const adminConfig = configData.find(item => item.build_id === "ADMIN");
+             $('adminUrlInput').value = (adminConfig && adminConfig.url) ? adminConfig.url : 'https://t.me/ranger_merah_ori';
+
+             const bannerConfig = configData.find(item => item.build_id === "BANNER");
+             $('bannerUrlInput').value = (bannerConfig && bannerConfig.url) ? bannerConfig.url : '';
+             previewBannerUrl();
+             renderBannerHistory();
+
+             const maintenanceConfig = configData.find(item => item.build_id === "MAINTENANCE");
+             if (maintenanceConfig) {
+                 $('maintenanceEnabled').checked = maintenanceConfig.status === 'active';
+                 $('maintenanceMessage').value = maintenanceConfig.message || '';
+             } else {
+                 $('maintenanceEnabled').checked = true;
+                 $('maintenanceMessage').value = '';
+             }
+             updateToggleLabel();
+         }
+
+         function triggerSettingsUpdate() {
+             const adminUrl = normalizeSchemeUrl($('adminUrlInput').value.trim()) || 'https://t.me/ranger_merah_ori';
+             $('adminUrlInput').value = adminUrl;
+
+             const newAdminConfig = { build_id: "ADMIN", url: adminUrl };
+             const adminIndex = configData.findIndex(item => item.build_id === "ADMIN");
+             if (adminIndex !== -1) configData[adminIndex] = newAdminConfig;
+             else configData.unshift(newAdminConfig);
+
+             const bannerUrl = normalizeSchemeUrl($('bannerUrlInput').value.trim());
+             $('bannerUrlInput').value = bannerUrl;
+             if (bannerUrl) {
+                 saveBannerHistory(bannerUrl);
+             }
+             previewBannerUrl();
+
+             const newBannerConfig = { build_id: "BANNER", url: bannerUrl };
+             const bannerIndex = configData.findIndex(item => item.build_id === "BANNER");
+             if (bannerIndex !== -1) configData[bannerIndex] = newBannerConfig;
+             else configData.unshift(newBannerConfig);
+
+             const isEnabled = $('maintenanceEnabled').checked;
+             const statusMessage = $('maintenanceMessage').value;
+             const newMaintenanceConfig = { build_id: "MAINTENANCE", status: isEnabled ? 'active' : 'inactive', message: statusMessage };
+             const maintenanceIndex = configData.findIndex(item => item.build_id === "MAINTENANCE");
+             if (maintenanceIndex !== -1) configData[maintenanceIndex] = newMaintenanceConfig;
+             else configData.unshift(newMaintenanceConfig);
+
+             saveConfigToFirebase();
+         }
+
+         function setExpiryFuture(days) { $('expiryDateInput').value = getJakartaDateObject(days); }
+         function setExpiryExpiredH3() { $('expiryDateInput').value = getJakartaDateObject(-3); }
+
+         function showUserModal(index) {
+             pendingTrialApproveId = null;
+             currentEditingIndex = (index !== undefined && index !== null) ? index : -1;
+             if (currentEditingIndex > -1 && !isSystemEntry(configData[currentEditingIndex].build_id)) {
+                 $('userModalTitle').textContent = 'Edit ID';
+                 $('buildIdInput').value = configData[currentEditingIndex].build_id;
+                 $('expiryDateInput').value = configData[currentEditingIndex].date || '';
+             } else {
+                 $('userModalTitle').textContent = 'Add New ID';
+                 $('buildIdInput').value = '';
+                 setExpiryFuture(31);
+             }
+             $('userModal').style.display = 'flex';
+         }
+
+         function closeUserModal() {
+             pendingTrialApproveId = null;
+             $('userModal').style.display = 'none';
+         }
+
+         async function handleUserSaveAction() {
+             const build_id = $('buildIdInput').value.trim();
+             const expiry_date = $('expiryDateInput').value;
+             if (!build_id || !expiry_date) {
+                 showToast('Build ID and Expiry Date are required.', 2000);
+                 return;
+             }
+             if (isSystemEntry(build_id)) {
+                 showToast(`Cannot use '${build_id}' as Build ID.`, 3000);
+                 return;
+             }
+             const isDuplicate = configData.some((item, idx) =>
+                 idx !== currentEditingIndex &&
+                 !isSystemEntry(item.build_id) &&
+                 item.build_id === build_id
+             );
+             if (isDuplicate) {
+                 showToast('Build ID already exists.', 2500);
+                 return;
+             }
+             const newItem = { build_id, date: expiry_date };
+             if (currentEditingIndex > -1) {
+                 configData.splice(currentEditingIndex, 1);
+                 configData.push(newItem);
+             } else {
+                 configData.push(newItem);
+             }
+
+             const approvedId = pendingTrialApproveId;
+             pendingTrialApproveId = null;
+
+             expiredSortMode = null;
+             renderIDs();
+             $('userModal').style.display = 'none';
+             await saveConfigToFirebase();
+
+             if (approvedId && trialsData && trialsData[approvedId]) {
+                 await deleteTrialDevice(approvedId, true);
+             }
+             renderTrials();
+         }
+
+         function deleteID(index) {
+             if (isSystemEntry(configData[index].build_id)) return;
+             if (confirm(`Delete ID: ${configData[index].build_id}?`)) {
+                 configData.splice(index, 1);
+                 renderIDs();
+                 saveConfigToFirebase();
+             }
+         }
+
+         function deleteAllByActiveTab() {
+             let ids = configData.filter(item => !isSystemEntry(item.build_id));
+             if (ids.length === 0) return;
+             if (!confirm(`Delete IDs from '${currentFilter.toUpperCase()}' tab?`)) return;
+             configData = configData.filter(item => {
+                 if (isSystemEntry(item.build_id)) return true;
+                 if (currentFilter === 'all') return false;
+                 if (currentFilter === 'valid') return isExpired(item.date);
+                 if (currentFilter === 'expired') return !isExpired(item.date);
+             });
+             renderIDs();
+             saveConfigToFirebase();
+         }
+
+         async function loadConfig() {
+             if (!FIREBASE_DB_URL) return;
+             const rootUrl = getRootUrl();
+             $('loading').style.display = 'flex';
+             try {
+                 const [rawRes, trialRes, trialsRes] = await Promise.all([
+                     fetch(FIREBASE_DB_URL),
+                     fetch(`${rootUrl}/trial.json`).catch(() => null),
+                     fetch(`${rootUrl}/trials.json`).catch(() => null)
+                 ]);
+
+                 if (!rawRes.ok) throw new Error();
+                 const data = await rawRes.json();
+
+                 let needsArrayRepair = false;
+                 if (Array.isArray(data)) {
+                     configData = data.filter(item => item && typeof item === 'object' && item.build_id);
+                 } else if (data && typeof data === 'object') {
+                     needsArrayRepair = true;
+                     configData = Object.keys(data)
+                         .filter(k => k !== 'trial' && k !== 'trials')
+                         .sort((a, b) => Number(a) - Number(b))
+                         .map(k => data[k])
+                         .filter(item => item && typeof item === 'object' && item.build_id);
+                 } else {
+                     configData = [];
+                 }
+
+                 if (!configData.some(item => item.build_id === "MAINTENANCE")) {
+                     configData.unshift({ build_id: "MAINTENANCE", status: "active", message: "System operational." });
+                 }
+
+                 if (!configData.some(item => item.build_id === "BANNER")) {
+                     configData.unshift({ build_id: "BANNER", url: "" });
+                 }
+
+                 if (!configData.some(item => item.build_id === "ADMIN")) {
+                     configData.unshift({ build_id: "ADMIN", url: "https://t.me/ranger_merah_ori" });
+                 }
+
+                 const loadedBanner = configData.find(item => item.build_id === "BANNER");
+                 if (loadedBanner && loadedBanner.url) {
+                     saveBannerHistory(loadedBanner.url);
+                 }
+
+                 if (trialRes && trialRes.ok) {
+                     const tVal = await trialRes.json();
+                     trialEnabled = tVal !== false;
+                 } else {
+                     trialEnabled = true;
+                 }
+
+                 if (trialsRes && trialsRes.ok) {
+                     const tList = await trialsRes.json();
+                     trialsData = (tList && typeof tList === 'object') ? tList : {};
+                 } else {
+                     trialsData = {};
+                 }
+
+                 expiredSortMode = null;
+                 renderIDs();
+                 renderTrials();
+                 loadSettingsToForm();
+
+                 // Otomatis pulihkan /raw.json menjadi pure JSON Array jika sebelumnya sempat berubah menjadi Object
+                 if (needsArrayRepair) {
+                     await saveConfigToFirebase(true);
+                 }
+             } catch (error) {
+                 showToast(`Failed to load config`, 3000);
+             } finally {
+                 $('loading').style.display = 'none';
+             }
+         }
+
+         async function saveConfigToFirebase(silent = false) {
+             if (!FIREBASE_DB_URL) return;
+             const maintenanceItem = configData.find(item => item.build_id === "MAINTENANCE");
+             const adminItem = configData.find(item => item.build_id === "ADMIN") || { build_id: "ADMIN", url: "https://t.me/ranger_merah_ori" };
+             const bannerItem = configData.find(item => item.build_id === "BANNER") || { build_id: "BANNER", url: "" };
+             if (!maintenanceItem) return;
+             if (!silent) $('loading').style.display = 'flex';
+             try {
+                 // WAJIB PURE JSON ARRAY agar VerificationTask (new JSONArray) di APK tidak Network Error
+                 const dataToSave = [
+                     adminItem,
+                     bannerItem,
+                     maintenanceItem,
+                     ...configData.filter(item => !isSystemEntry(item.build_id))
+                 ];
+                 const response = await fetch(FIREBASE_DB_URL, {
+                     method: 'PUT',
+                     headers: { 'Content-Type': 'application/json' },
+                     body: JSON.stringify(dataToSave)
+                 });
+                 if (!response.ok) throw new Error();
+                 if (!silent) showToast('Saved to Firebase!', 2000);
+             } catch (error) {
+                 if (!silent) showToast(`Failed to save`, 3000);
+             } finally {
+                 if (!silent) $('loading').style.display = 'none';
+             }
+         }
+
+         function backupJSON(){
+             if(!configData.length) return;
+             const json = JSON.stringify({
+                 raw: configData,
+                 trial: trialEnabled,
+                 trials: trialsData
+             }, null, 2);
+             const blob = new Blob([json], { type:"application/json" });
+             const url = URL.createObjectURL(blob);
+             const a = document.createElement("a");
+             a.href = url;
+             a.download = "raw_backup_" + getJakartaDateObject(0) + ".json";
+             document.body.appendChild(a);
+             a.click();
+             document.body.removeChild(a);
+             URL.revokeObjectURL(url);
+             showToast("Backup downloaded", 2500);
+         }
+
+         function getFirebaseHistory() { return JSON.parse(localStorage.getItem("firebase_history") || "[]"); }
+         function saveFirebaseHistory(url) {
+             let list = getFirebaseHistory().filter(x => x !== url);
+             list.unshift(url);
+             if (list.length > 10) list = list.slice(0, 10);
+             localStorage.setItem("firebase_history", JSON.stringify(list));
+         }
+         function deleteFirebaseHistory(url){
+             localStorage.setItem("firebase_history", JSON.stringify(getFirebaseHistory().filter(x => x !== url)));
+             renderFirebaseHistory();
+         }
+         function clearFirebaseHistory(){
+             localStorage.removeItem("firebase_history");
+             renderFirebaseHistory();
+         }
+         function renderFirebaseHistory(){
+             const box = $('firebaseHistory');
+             const list = getFirebaseHistory();
+             box.innerHTML = "";
+             if(!list.length){ box.innerHTML = "<div style='color:var(--text-secondary); font-size: 0.7rem;'>No History</div>"; return; }
+             list.forEach(url => {
+                 const div = document.createElement("div");
+                 div.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; padding:5px 7px; background:rgba(19,17,31,0.7); border:1px solid var(--surface-border); border-radius:6px;";
+                 div.innerHTML = `<span style="font-size:0.65rem; color:var(--text-secondary); word-break:break-all; flex:1; padding-right:5px;">${url}</span>
+                 <div style="display:flex; gap:3px;">
+                     <button onclick="$('firebaseUrlInput').value='${url}'" style="background:rgba(139,92,246,0.16); color:#c4b5fd; border:1px solid rgba(139,92,246,0.3); padding:2px 6px; border-radius:5px; cursor:pointer; font-size:0.6rem;">Use</button>
+                     <button onclick="deleteFirebaseHistory('${url}')" style="background:rgba(244,63,94,0.14); color:#fb7185; border:1px solid rgba(244,63,94,0.3); padding:2px 5px; border-radius:5px; cursor:pointer; font-size:0.6rem;">🗑</button>
+                 </div>`;
+                 box.appendChild(div);
+             });
+         }
+
+         document.addEventListener('DOMContentLoaded', () => {
+             renderFirebaseHistory();
+             renderBannerHistory();
+             const list = getFirebaseHistory();
+             if(list.length){
+                 $('firebaseUrlInput').value = list[0];
+                 FIREBASE_DB_URL = list[0];
+                 connectFirebase();
+             }
+             $('loading').style.display = 'none';
+             showTab('users');
+
+             $('saveUserBtn').addEventListener('click', handleUserSaveAction);
+             $('addUserBtn').addEventListener('click', () => showUserModal(null));
+             $('saveStatusBtn').addEventListener('click', triggerSettingsUpdate);
+             $('searchInput').addEventListener('input', searchIDs);
+         });
+      </script>
+   </body>
+</html>
